@@ -177,6 +177,11 @@ systray_request_handle(xcb_window_t embed_win)
 
 
     if (globalconf.is_compositing && em.depth != globalconf.default_depth) {
+        /* Legacy systray clients can use a ParentRelative background. Such a
+         * background cannot be inherited when reparenting into a window with a
+         * different depth, so give the client an explicit background matching
+         * the systray background instead.
+         */
         /* Disable the message because the test runner is not happy with warnings. This should rarely happen anyway. */
         /* warn("Fixing the background of the systray window 0x%x possibly because the client does not support composition.", embed_win); */
         xcb_change_window_attributes(globalconf.connection, embed_win, XCB_CW_BACK_PIXEL,
@@ -412,6 +417,10 @@ luaA_systray(lua_State *L)
         {
             uint32_t config_back[] = { bg_color.pixel };
             if (globalconf.is_compositing) {
+                /* Keep the explicit background of legacy systray clients (which
+                 * cannot inherit a ParentRelative background across depths) in
+                 * sync with the systray background color.
+                 */
                 foreach(em, globalconf.embedded)
                     if (em->depth != globalconf.default_depth) {
                         xcb_change_window_attributes(

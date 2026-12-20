@@ -95,6 +95,8 @@ int main() {
     }
     atoms_init(conn);
     xcb_screen_t* screen = xcb_aux_get_screen(conn, default_screen);
+
+    // Make our window a systray icon
     xcb_window_t systray_owner = find_systray(conn, systray_atom(conn, default_screen));
 
     // Try to use tray visual hint, if requested.
@@ -142,7 +144,6 @@ int main() {
                       });
     xcb_change_property(conn, XCB_PROP_MODE_REPLACE, window, _XEMBED_INFO, _XEMBED_INFO, 32, 2, (uint32_t[]) { 0, 1 });
 
-    // Make our window a systray icon
     xcb_client_message_event_t ev;
 
     p_clear(&ev, 1);
